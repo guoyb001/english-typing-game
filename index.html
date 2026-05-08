@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wind Valley Typing</title>
+  <style>
+    :root {
+      --sky: #9fd9e6;
+      --sky-deep: #6fb2c9;
+      --leaf: #4f8d64;
+      --moss: #b7c779;
+      --ink: #213342;
+      --paper: #fff8e7;
+      --wood: #a56d43;
+      --coral: #e87361;
+      --gold: #f4c95d;
+      --blue: #2f6f93;
+      --shadow: rgba(36, 54, 61, .22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 12%, rgba(255, 248, 220, .9) 0 8%, transparent 20%),
+        linear-gradient(#9ed9e8 0%, #c7e7d5 56%, #9fb66e 100%);
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto 0 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    body::before {
+      height: 38vh;
+      background:
+        radial-gradient(ellipse at 12% 100%, #5d9868 0 18%, transparent 19%),
+        radial-gradient(ellipse at 34% 100%, #477b5a 0 25%, transparent 26%),
+        radial-gradient(ellipse at 68% 100%, #6fa16b 0 22%, transparent 23%),
+        radial-gradient(ellipse at 90% 100%, #3f7355 0 28%, transparent 29%);
+      opacity: .9;
+    }
+
+    body::after {
+      height: 18vh;
+      background:
+        linear-gradient(165deg, transparent 0 34%, #75543e 35% 38%, transparent 39%),
+        linear-gradient(20deg, transparent 0 42%, #5f4435 43% 46%, transparent 47%),
+        linear-gradient(#779a58, #507444);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1420px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 28px 0 34px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .badge {
+      width: 66px;
+      height: 66px;
+      border: 3px solid rgba(255, 255, 255, .72);
+      border-radius: 16px;
+      background: linear-gradient(145deg, #fff0b6, #e98161);
+      box-shadow: 0 10px 22px var(--shadow);
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+
+    .badge svg {
+      width: 46px;
+      height: 46px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(38px, 4vw, 62px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 7px 0 0;
+      color: rgba(33, 51, 66, .78);
+      font-size: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .icon-btn,
+    .primary-btn,
+    .ghost-btn {
+      min-height: 50px;
+      border-radius: 8px;
+      padding: 0 18px;
+      color: var(--ink);
+      box-shadow: 0 6px 14px rgba(34, 52, 66, .16);
+      transition: transform .14s ease, box-shadow .14s ease;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .icon-btn:hover,
+    .primary-btn:hover,
+    .ghost-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 9px 18px rgba(34, 52, 66, .22);
+    }
+
+    .primary-btn {
+      background: var(--coral);
+      color: #fffdf6;
+      font-weight: 800;
+    }
+
+    .ghost-btn {
+      background: rgba(255, 248, 231, .82);
+      border: 1px solid rgba(79, 92, 80, .18);
+    }
+
+    .game-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .stage,
+    .side {
+      border: 1px solid rgba(77, 90, 74, .17);
+      background: rgba(255, 248, 231, .84);
+      box-shadow: 0 18px 42px rgba(35, 53, 64, .22);
+      backdrop-filter: blur(10px);
+    }
+
+    .stage {
+      min-height: 730px;
+      border-radius: 8px;
+      padding: 24px;
+      display: grid;
+      grid-template-rows: auto auto minmax(360px, 1fr) auto;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cloud {
+      position: absolute;
+      height: 42px;
+      width: 150px;
+      opacity: .55;
+      background:
+        radial-gradient(circle at 24% 60%, #fff 0 28%, transparent 30%),
+        radial-gradient(circle at 45% 42%, #fff 0 34%, transparent 36%),
+        radial-gradient(circle at 68% 60%, #fff 0 30%, transparent 32%);
+      animation: drift 22s linear infinite;
+      pointer-events: none;
+    }
+
+    .cloud.one { top: 82px; left: -150px; }
+    .cloud.two { top: 210px; left: -260px; animation-duration: 32s; animation-delay: -10s; }
+
+    @keyframes drift {
+      to { transform: translateX(1100px); }
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: rgba(33, 51, 66, .72);
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      height: 50px;
+      border: 1px solid rgba(33, 51, 66, .18);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .7);
+      color: var(--ink);
+      padding: 0 12px;
+      outline: none;
+      font-size: 17px;
+      font-weight: 750;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(47, 111, 147, .16);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat {
+      min-height: 92px;
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, .58);
+      border: 1px solid rgba(33, 51, 66, .12);
+    }
+
+    .stat span {
+      display: block;
+      font-size: 14px;
+      color: rgba(33, 51, 66, .65);
+      font-weight: 800;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 9px;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .playfield {
+      position: relative;
+      z-index: 1;
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(255, 248, 231, .7), rgba(234, 238, 192, .72)),
+        linear-gradient(180deg, transparent 0 70%, rgba(63, 115, 85, .22) 70% 100%);
+      border: 2px solid rgba(86, 103, 75, .18);
+      box-shadow: inset 0 -40px 70px rgba(77, 119, 77, .16);
+      min-height: 420px;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+
+    .windmill {
+      position: absolute;
+      right: 34px;
+      bottom: 28px;
+      width: 142px;
+      height: 190px;
+      opacity: .9;
+    }
+
+    .blade {
+      transform-origin: 50% 38%;
+      animation: spin 9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .word-card {
+      width: min(820px, 100%);
+      min-height: 286px;
+      border-radius: 8px;
+      padding: 36px;
+      background: rgba(255, 253, 242, .92);
+      border: 1px solid rgba(33, 51, 66, .12);
+      box-shadow: 0 20px 34px rgba(40, 62, 70, .18);
+      text-align: center;
+      display: grid;
+      align-content: center;
+      gap: 24px;
+    }
+
+    .target {
+      min-height: 92px;
+      font-size: clamp(54px, 5.3vw, 92px);
+      line-height: 1.08;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .typed {
+      color: #4f8d64;
+    }
+
+    .pending {
+      color: rgba(33, 51, 66, .78);
+    }
+
+    .wrong {
+      color: #d34136;
+      text-decoration: underline;
+      text-decoration-thickness: 4px;
+    }
+
+    .meaning {
+      min-height: 34px;
+      font-size: 22px;
+      color: rgba(33, 51, 66, .72);
+      font-weight: 700;
+    }
+
+    .typebox {
+      width: min(680px, 100%);
+      height: 70px;
+      margin: 0 auto;
+      border-radius: 8px;
+      border: 2px solid rgba(33, 51, 66, .18);
+      background: #fff;
+      text-align: center;
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .typebox:focus {
+      border-color: var(--coral);
+      box-shadow: 0 0 0 4px rgba(232, 115, 97, .14);
+    }
+
+    .prompt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      color: rgba(33, 51, 66, .7);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .progress {
+      height: 14px;
+      flex: 1 1 260px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .52);
+      overflow: hidden;
+      border: 1px solid rgba(33, 51, 66, .13);
+    }
+
+    .progress > i {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--leaf), var(--gold), var(--coral));
+      transition: width .2s ease;
+    }
+
+    .side {
+      border-radius: 8px;
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .panel {
+      border-radius: 8px;
+      padding: 18px;
+      background: rgba(255, 255, 255, .54);
+      border: 1px solid rgba(33, 51, 66, .12);
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+    }
+
+    .list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 16px;
+    }
+
+    .list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px dashed rgba(33, 51, 66, .16);
+    }
+
+    .list li:last-child {
+      border-bottom: 0;
+    }
+
+    .missed {
+      min-height: 124px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-content: flex-start;
+    }
+
+    .chip {
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: rgba(244, 201, 93, .34);
+      border: 1px solid rgba(165, 109, 67, .22);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(30px);
+      opacity: 0;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: rgba(33, 51, 66, .92);
+      color: #fff;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 5;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .copyright {
+      margin: 18px auto 0;
+      text-align: center;
+      color: rgba(33, 51, 66, .72);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .result {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(24, 38, 44, .38);
+      z-index: 4;
+      padding: 20px;
+    }
+
+    .result.show {
+      display: grid;
+    }
+
+    .result-box {
+      width: min(520px, 100%);
+      border-radius: 8px;
+      padding: 22px;
+      background: var(--paper);
+      box-shadow: 0 24px 70px rgba(10, 23, 31, .28);
+      border: 1px solid rgba(33, 51, 66, .15);
+    }
+
+    .result-box h2 {
+      margin: 0 0 14px;
+      font-size: 28px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .result-grid div {
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .65);
+    }
+
+    .result-grid span {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: rgba(33, 51, 66, .62);
+    }
+
+    .result-grid strong {
+      font-size: 24px;
+    }
+
+    @media (max-width: 920px) {
+      .game-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1500px) {
+      .app {
+        width: min(1540px, calc(100% - 64px));
+      }
+
+      .game-shell {
+        grid-template-columns: minmax(0, 1fr) 390px;
+      }
+
+      .stage {
+        min-height: 780px;
+      }
+
+      .playfield {
+        min-height: 460px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 14px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .toolbar {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .stage {
+        min-height: 600px;
+        padding: 12px;
+      }
+
+      .playfield {
+        min-height: 308px;
+        padding: 18px;
+      }
+
+      .controls,
+      .stats,
+      .side,
+      .result-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stat strong {
+        font-size: 22px;
+      }
+
+      .word-card {
+        padding: 18px 14px;
+        min-height: 210px;
+      }
+
+      .target {
+        min-height: 62px;
+        font-size: clamp(32px, 12vw, 56px);
+      }
+
+      .meaning {
+        font-size: 17px;
+      }
+
+      .typebox {
+        height: 56px;
+        font-size: 24px;
+      }
+
+      .copyright {
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .controls,
+      .stats,
+      .side,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .badge {
+        width: 46px;
+        height: 46px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="img">
+            <path d="M10 39c10-17 24-27 42-30-3 18-13 32-31 42 2-6 0-10-11-12Z" fill="#fff7d6"/>
+            <path d="M22 42c5-11 13-20 27-28-6 14-15 24-27 28Z" fill="#4f8d64"/>
+            <path d="M17 48c9-3 18-9 28-20" stroke="#213342" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Wind Valley Typing</h1>
+          <p class="subtitle">英语单词打字训练 · 词库分级 · 错题复习 · 本地成绩</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="ghost-btn" id="reviewBtn" type="button">错题复习</button>
+        <button class="ghost-btn" id="resetBtn" type="button">清空成绩</button>
+        <button class="primary-btn" id="startBtn" type="button">开始训练</button>
+      </div>
+    </header>
+
+    <section class="game-shell">
+      <div class="stage">
+        <span class="cloud one"></span>
+        <span class="cloud two"></span>
+
+        <div class="controls">
+          <label>词库
+            <select id="level">
+              <option value="easy">基础词汇</option>
+              <option value="middle">校园常用</option>
+              <option value="advanced">进阶挑战</option>
+            </select>
+          </label>
+          <label>模式
+            <select id="mode">
+              <option value="word">单词模式</option>
+              <option value="sentence">短句模式</option>
+            </select>
+          </label>
+          <label>时长
+            <select id="duration">
+              <option value="60">60 秒</option>
+              <option value="90">90 秒</option>
+              <option value="120">120 秒</option>
+            </select>
+          </label>
+          <label>每轮数量
+            <input id="roundSize" type="number" min="8" max="60" value="20">
+          </label>
+        </div>
+
+        <div class="stats" aria-live="polite">
+          <div class="stat"><span>时间</span><strong id="time">60</strong></div>
+          <div class="stat"><span>得分</span><strong id="score">0</strong></div>
+          <div class="stat"><span>准确率</span><strong id="accuracy">100%</strong></div>
+          <div class="stat"><span>WPM</span><strong id="wpm">0</strong></div>
+          <div class="stat"><span>连击</span><strong id="combo">0</strong></div>
+        </div>
+
+        <div class="playfield">
+          <svg class="windmill" viewBox="0 0 120 160" aria-hidden="true">
+            <path d="M58 55 38 154h44L62 55Z" fill="#a56d43"/>
+            <path d="M44 154h32l-4-19H48Z" fill="#7d5239"/>
+            <g class="blade">
+              <circle cx="60" cy="54" r="7" fill="#213342"/>
+              <path d="M60 52 52 6c14 7 20 18 11 46Z" fill="#fff7d6"/>
+              <path d="M62 54 108 46c-7 14-18 20-46 11Z" fill="#fff7d6"/>
+              <path d="M60 56 68 102c-14-7-20-18-11-46Z" fill="#fff7d6"/>
+              <path d="M58 54 12 62c7-14 18-20 46-11Z" fill="#fff7d6"/>
+            </g>
+          </svg>
+
+          <div class="word-card">
+            <div class="target" id="target">点击开始训练</div>
+            <div class="meaning" id="meaning">选择词库、模式和时长后开始</div>
+            <input class="typebox" id="typebox" type="text" autocomplete="off" spellcheck="false" disabled placeholder="在这里输入">
+          </div>
+        </div>
+
+        <div class="prompt">
+          <span class="hint" id="status">Enter 提交，Esc 暂停/继续。单词完全匹配才进入下一题。</span>
+          <span class="progress" aria-label="进度"><i id="progress"></i></span>
+        </div>
+      </div>
+
+      <aside class="side">
+        <section class="panel">
+          <h2>本地最佳</h2>
+          <ul class="list" id="bestList"></ul>
+        </section>
+        <section class="panel">
+          <h2>错题篮</h2>
+          <div class="missed" id="missedList"></div>
+        </section>
+        <section class="panel">
+          <h2>训练规则</h2>
+          <ul class="list">
+            <li><span>正确</span><strong>+10 分</strong></li>
+            <li><span>连击奖励</span><strong>每 5 次 +5</strong></li>
+            <li><span>错误提交</span><strong>记录复习</strong></li>
+            <li><span>完成目标</span><strong>提前结算</strong></li>
+          </ul>
+        </section>
+      </aside>
+    </section>
+    <footer class="copyright">Copyright © guoyb. All rights reserved.</footer>
+  </main>
+
+  <div class="result" id="result">
+    <div class="result-box">
+      <h2>训练结束</h2>
+      <div class="result-grid">
+        <div><span>得分</span><strong id="finalScore">0</strong></div>
+        <div><span>准确率</span><strong id="finalAccuracy">100%</strong></div>
+        <div><span>WPM</span><strong id="finalWpm">0</strong></div>
+        <div><span>完成数量</span><strong id="finalDone">0</strong></div>
+      </div>
+      <div class="toolbar">
+        <button class="ghost-btn" id="closeResult" type="button">关闭</button>
+        <button class="primary-btn" id="againBtn" type="button">再来一轮</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WORDS = {
+      easy: [
+        ["apple", "苹果"], ["book", "书"], ["cat", "猫"], ["dog", "狗"], ["green", "绿色"],
+        ["happy", "开心的"], ["house", "房子"], ["music", "音乐"], ["river", "河流"], ["school", "学校"],
+        ["sun", "太阳"], ["tree", "树"], ["water", "水"], ["window", "窗户"], ["yellow", "黄色"],
+        ["friend", "朋友"], ["garden", "花园"], ["morning", "早晨"], ["pencil", "铅笔"], ["winter", "冬天"],
+        ["listen", "听"], ["flower", "花"], ["cloud", "云"], ["smile", "微笑"], ["story", "故事"]
+      ],
+      middle: [
+        ["because", "因为"], ["between", "在之间"], ["careful", "小心的"], ["country", "国家"], ["different", "不同的"],
+        ["exercise", "练习"], ["favorite", "最喜欢的"], ["holiday", "假期"], ["important", "重要的"], ["language", "语言"],
+        ["library", "图书馆"], ["practice", "练习"], ["question", "问题"], ["remember", "记得"], ["science", "科学"],
+        ["together", "一起"], ["usually", "通常"], ["weather", "天气"], ["without", "没有"], ["wonderful", "精彩的"],
+        ["another", "另一个"], ["station", "车站"], ["healthy", "健康的"], ["careless", "粗心的"], ["journey", "旅程"]
+      ],
+      advanced: [
+        ["adventure", "冒险"], ["brilliant", "杰出的"], ["challenge", "挑战"], ["confidence", "自信"], ["curiosity", "好奇心"],
+        ["discover", "发现"], ["education", "教育"], ["environment", "环境"], ["imagination", "想象力"], ["knowledge", "知识"],
+        ["landscape", "风景"], ["necessary", "必要的"], ["opportunity", "机会"], ["performance", "表现"], ["responsible", "负责任的"],
+        ["technology", "技术"], ["understand", "理解"], ["vocabulary", "词汇"], ["whispering", "低语的"], ["yesterday", "昨天"],
+        ["achievement", "成就"], ["direction", "方向"], ["encourage", "鼓励"], ["paragraph", "段落"], ["treasure", "宝藏"]
+      ]
+    };
+
+    const SENTENCES = {
+      easy: [
+        ["I like sunny days", "我喜欢晴天"], ["The cat is sleeping", "猫正在睡觉"], ["This book is new", "这本书是新的"],
+        ["We play after school", "我们放学后玩"], ["The river is blue", "河水是蓝色的"]
+      ],
+      middle: [
+        ["Practice makes your typing faster", "练习让打字更快"], ["Please remember the important question", "请记住这个重要问题"],
+        ["The library is between the school and park", "图书馆在学校和公园之间"], ["Healthy habits make life better", "健康习惯让生活更好"],
+        ["We usually study English together", "我们通常一起学英语"]
+      ],
+      advanced: [
+        ["Curiosity helps us discover a wider world", "好奇心帮助我们发现更广阔的世界"],
+        ["Confidence grows through patient practice", "自信来自耐心练习"],
+        ["Technology creates new opportunities for education", "技术为教育创造新机会"],
+        ["Imagination turns ordinary words into stories", "想象力把普通词语变成故事"],
+        ["A responsible learner reviews every mistake", "负责任的学习者会复习每个错误"]
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      level: $("level"),
+      mode: $("mode"),
+      duration: $("duration"),
+      roundSize: $("roundSize"),
+      startBtn: $("startBtn"),
+      reviewBtn: $("reviewBtn"),
+      resetBtn: $("resetBtn"),
+      target: $("target"),
+      meaning: $("meaning"),
+      typebox: $("typebox"),
+      time: $("time"),
+      score: $("score"),
+      accuracy: $("accuracy"),
+      wpm: $("wpm"),
+      combo: $("combo"),
+      status: $("status"),
+      progress: $("progress"),
+      missedList: $("missedList"),
+      bestList: $("bestList"),
+      result: $("result"),
+      finalScore: $("finalScore"),
+      finalAccuracy: $("finalAccuracy"),
+      finalWpm: $("finalWpm"),
+      finalDone: $("finalDone"),
+      closeResult: $("closeResult"),
+      againBtn: $("againBtn"),
+      toast: $("toast")
+    };
+
+    const store = {
+      get best() {
+        return JSON.parse(localStorage.getItem("windTypingBest") || "{}");
+      },
+      set best(value) {
+        localStorage.setItem("windTypingBest", JSON.stringify(value));
+      },
+      get missed() {
+        return JSON.parse(localStorage.getItem("windTypingMissed") || "[]");
+      },
+      set missed(value) {
+        localStorage.setItem("windTypingMissed", JSON.stringify(value.slice(-80)));
+      }
+    };
+
+    let state = freshState();
+
+    function freshState() {
+      return {
+        running: false,
+        paused: false,
+        review: false,
+        queue: [],
+        current: null,
+        index: 0,
+        score: 0,
+        combo: 0,
+        correctChars: 0,
+        typedChars: 0,
+        done: 0,
+        total: 0,
+        remaining: 60,
+        startedAt: 0,
+        timer: null,
+        mistakes: []
+      };
+    }
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function activeBank() {
+      const bank = els.mode.value === "sentence" ? SENTENCES : WORDS;
+      return bank[els.level.value].map(([text, meaning]) => ({ text, meaning }));
+    }
+
+    function makeQueue(reviewOnly = false) {
+      const size = clamp(Number(els.roundSize.value) || 20, 8, 60);
+      if (reviewOnly) {
+        const missed = store.missed.map((item) => ({ text: item.text, meaning: item.meaning || "错题复习" }));
+        return shuffle(missed).slice(0, Math.min(size, missed.length));
+      }
+      const bank = activeBank();
+      const queue = [];
+      while (queue.length < size) queue.push(...shuffle(bank));
+      return queue.slice(0, size);
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function start(reviewOnly = false) {
+      const queue = makeQueue(reviewOnly);
+      if (!queue.length) {
+        showToast("错题篮为空，先完成一轮训练吧。");
+        return;
+      }
+      clearInterval(state.timer);
+      state = freshState();
+      state.review = reviewOnly;
+      state.running = true;
+      state.queue = queue;
+      state.total = queue.length;
+      state.remaining = Number(els.duration.value);
+      state.startedAt = Date.now();
+      els.typebox.disabled = false;
+      els.typebox.value = "";
+      els.typebox.focus();
+      els.result.classList.remove("show");
+      nextItem();
+      tick();
+      state.timer = setInterval(tick, 1000);
+      els.startBtn.textContent = "重新开始";
+      els.status.textContent = reviewOnly ? "错题复习中：把错过的词再打一遍。" : "训练中：Enter 提交，Esc 暂停/继续。";
+    }
+
+    function tick() {
+      if (!state.running || state.paused) return;
+      const elapsed = Math.floor((Date.now() - state.startedAt) / 1000);
+      state.remaining = Math.max(0, Number(els.duration.value) - elapsed);
+      renderStats();
+      if (state.remaining <= 0) finish();
+    }
+
+    function nextItem() {
+      if (state.index >= state.queue.length) {
+        finish();
+        return;
+      }
+      state.current = state.queue[state.index];
+      els.typebox.value = "";
+      renderTarget();
+      renderStats();
+    }
+
+    function submit() {
+      if (!state.running || state.paused || !state.current) return;
+      const typed = normalize(els.typebox.value);
+      const target = normalize(state.current.text);
+      state.typedChars += Math.max(typed.length, target.length);
+      if (typed === target) {
+        state.correctChars += target.length;
+        state.done += 1;
+        state.combo += 1;
+        state.score += 10 + (state.combo % 5 === 0 ? 5 : 0);
+        state.index += 1;
+        nextItem();
+      } else {
+        state.combo = 0;
+        state.mistakes.push(state.current);
+        addMissed(state.current);
+        els.typebox.classList.remove("shake");
+        showToast("再检查一下拼写。");
+        renderTarget(true);
+        renderStats();
+      }
+    }
+
+    function normalize(value) {
+      return value.trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function addMissed(item) {
+      const missed = store.missed.filter((entry) => entry.text !== item.text);
+      missed.push({ text: item.text, meaning: item.meaning, at: Date.now() });
+      store.missed = missed;
+      renderMissed();
+    }
+
+    function renderTarget(forceWrong = false) {
+      const input = els.typebox.value;
+      const text = state.current ? state.current.text : "";
+      let html = "";
+      for (let i = 0; i < text.length; i++) {
+        const expected = text[i];
+        const actual = input[i];
+        const safe = escapeHtml(expected);
+        if (actual == null) html += `<span class="pending">${safe}</span>`;
+        else if (actual === expected) html += `<span class="typed">${safe}</span>`;
+        else html += `<span class="wrong">${safe}</span>`;
+      }
+      els.target.innerHTML = forceWrong ? `<span class="wrong">${escapeHtml(text)}</span>` : html;
+      els.meaning.textContent = state.current ? state.current.meaning : "";
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function renderStats() {
+      const minutes = Math.max((Date.now() - state.startedAt) / 60000, 1 / 60);
+      const accuracy = state.typedChars ? Math.round((state.correctChars / state.typedChars) * 100) : 100;
+      const wpm = Math.round((state.correctChars / 5) / minutes);
+      els.time.textContent = state.remaining;
+      els.score.textContent = state.score;
+      els.accuracy.textContent = `${clamp(accuracy, 0, 100)}%`;
+      els.wpm.textContent = Number.isFinite(wpm) ? wpm : 0;
+      els.combo.textContent = state.combo;
+      els.progress.style.width = state.total ? `${Math.round((state.done / state.total) * 100)}%` : "0%";
+    }
+
+    function finish() {
+      if (!state.running) return;
+      state.running = false;
+      clearInterval(state.timer);
+      els.typebox.disabled = true;
+      els.startBtn.textContent = "开始训练";
+      const accuracy = state.typedChars ? Math.round((state.correctChars / state.typedChars) * 100) : 100;
+      const minutes = Math.max((Date.now() - state.startedAt) / 60000, 1 / 60);
+      const wpm = Math.round((state.correctChars / 5) / minutes);
+      els.finalScore.textContent = state.score;
+      els.finalAccuracy.textContent = `${clamp(accuracy, 0, 100)}%`;
+      els.finalWpm.textContent = Number.isFinite(wpm) ? wpm : 0;
+      els.finalDone.textContent = `${state.done}/${state.total}`;
+      els.result.classList.add("show");
+      saveBest({ score: state.score, accuracy, wpm, done: state.done, mode: els.mode.value, level: els.level.value });
+      renderBest();
+      els.status.textContent = "训练结束。可以再来一轮，或进入错题复习。";
+    }
+
+    function saveBest(record) {
+      const key = `${record.level}-${record.mode}`;
+      const best = store.best;
+      if (!best[key] || record.score > best[key].score) {
+        best[key] = { ...record, at: Date.now() };
+        store.best = best;
+        showToast("刷新本地最佳成绩。");
+      }
+    }
+
+    function renderBest() {
+      const best = store.best;
+      const rows = Object.entries(best)
+        .sort((a, b) => b[1].score - a[1].score)
+        .slice(0, 5);
+      els.bestList.innerHTML = rows.length
+        ? rows.map(([key, item]) => `<li><span>${labelFor(key)}</span><strong>${item.score} / ${item.wpm} WPM</strong></li>`).join("")
+        : `<li><span>暂无记录</span><strong>--</strong></li>`;
+    }
+
+    function labelFor(key) {
+      const [level, mode] = key.split("-");
+      const levelText = { easy: "基础", middle: "校园", advanced: "进阶" }[level] || level;
+      const modeText = { word: "单词", sentence: "短句" }[mode] || mode;
+      return `${levelText} · ${modeText}`;
+    }
+
+    function renderMissed() {
+      const missed = store.missed.slice(-18).reverse();
+      els.missedList.innerHTML = missed.length
+        ? missed.map((item) => `<span class="chip" title="${escapeHtml(item.meaning || "")}">${escapeHtml(item.text)}</span>`).join("")
+        : `<span class="hint">还没有错题</span>`;
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 1600);
+    }
+
+    function togglePause() {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      if (state.paused) {
+        clearInterval(state.timer);
+        els.typebox.disabled = true;
+        els.status.textContent = "已暂停。按 Esc 继续。";
+      } else {
+        state.startedAt = Date.now() - (Number(els.duration.value) - state.remaining) * 1000;
+        state.timer = setInterval(tick, 1000);
+        els.typebox.disabled = false;
+        els.typebox.focus();
+        els.status.textContent = "训练中：Enter 提交，Esc 暂停/继续。";
+      }
+    }
+
+    els.startBtn.addEventListener("click", () => start(false));
+    els.reviewBtn.addEventListener("click", () => start(true));
+    els.resetBtn.addEventListener("click", () => {
+      localStorage.removeItem("windTypingBest");
+      localStorage.removeItem("windTypingMissed");
+      renderBest();
+      renderMissed();
+      showToast("本地成绩已清空。");
+    });
+    els.typebox.addEventListener("input", () => renderTarget());
+    els.typebox.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") submit();
+      if (event.key === "Escape") togglePause();
+    });
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") togglePause();
+    });
+    els.closeResult.addEventListener("click", () => els.result.classList.remove("show"));
+    els.againBtn.addEventListener("click", () => start(state.review));
+
+    renderBest();
+    renderMissed();
+    renderStats();
+  </script>
+</body>
+</html>
